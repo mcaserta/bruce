@@ -259,6 +259,75 @@ class PostQuantumTest {
     }
 
     @Test
+    void pemLoadersHonourExplicitProvider() {
+        // Pinning the provider keeps PEM-loaded keys usable with a Bouncy
+        // Castle signer even on JDK 24+, where the JDK would otherwise load them.
+        var keyPair = Keystores.keyPair(PostQuantumKeyAlgorithm.ML_DSA_44, BOUNCY_CASTLE);
+        var reloaded = new KeyPair(
+                Keystores.publicKeyFromPem(Keystores.keyToPem(keyPair.getPublic()), "ML-DSA", BC),
+                Keystores.privateKeyFromPem(Keystores.keyToPem(keyPair.getPrivate()), "ML-DSA", BOUNCY_CASTLE));
+
+        assertLoadedBy("org.bouncycastle.", reloaded);
+        assertSignatureRoundTrip(reloaded, SignatureAlgorithm.ML_DSA, BOUNCY_CASTLE);
+    }
+
+    @Test
+    void derLoadersHonourExplicitProvider() {
+        var keyPair = Keystores.keyPair(PostQuantumKeyAlgorithm.ML_DSA_44, BOUNCY_CASTLE);
+        var reloaded = new KeyPair(
+                Keystores.publicKeyFromDer(Keystores.keyToDer(keyPair.getPublic()), "ML-DSA", BC),
+                Keystores.privateKeyFromDer(Keystores.keyToDer(keyPair.getPrivate()), "ML-DSA", BOUNCY_CASTLE));
+
+        assertLoadedBy("org.bouncycastle.", reloaded);
+        assertSignatureRoundTrip(reloaded, SignatureAlgorithm.ML_DSA, BOUNCY_CASTLE);
+    }
+
+    @Test
+    void keyLoadersPinClassicKeysToTheRequestedProvider() {
+        var keyPair = Keystores.keyPair("RSA", 2048);
+        String privatePem = Keystores.keyToPem(keyPair.getPrivate());
+        String publicPem = Keystores.keyToPem(keyPair.getPublic());
+
+        assertLoadedBy("org.bouncycastle.", new KeyPair(
+                Keystores.publicKeyFromPem(publicPem, "RSA", BOUNCY_CASTLE),
+                Keystores.privateKeyFromPem(privatePem, "RSA", BOUNCY_CASTLE)));
+        assertLoadedBy("sun.security.", new KeyPair(
+                Keystores.publicKeyFromPem(publicPem, "RSA", "SunRsaSign"),
+                Keystores.privateKeyFromPem(privatePem, "RSA", "SunRsaSign")));
+    }
+
+    @Test
+    void keyLoadersFallBackToDefaultChainWithoutProvider() {
+        var keyPair = Keystores.keyPair("RSA", 2048);
+        byte[] privateDer = Keystores.keyToDer(keyPair.getPrivate());
+        byte[] publicDer = Keystores.keyToDer(keyPair.getPublic());
+
+        assertArrayEquals(privateDer, Keystores.privateKeyFromDer(privateDer, "RSA", (String) null).getEncoded());
+        assertArrayEquals(publicDer, Keystores.publicKeyFromDer(publicDer, "RSA", Bruce.Provider.JCA).getEncoded());
+        assertArrayEquals(privateDer, Keystores.privateKeyFromPem(Keystores.keyToPem(keyPair.getPrivate()), "RSA", (Bruce.Provider) null).getEncoded());
+        assertArrayEquals(publicDer, Keystores.publicKeyFromPem(Keystores.keyToPem(keyPair.getPublic()), "RSA", Bruce.Provider.JCA).getEncoded());
+    }
+
+    @Test
+    void keyLoadersRejectUnknownProviderOrAlgorithm() {
+        var keyPair = Keystores.keyPair("RSA", 2048);
+        String pem = Keystores.keyToPem(keyPair.getPrivate());
+        byte[] der = Keystores.keyToDer(keyPair.getPublic());
+
+        assertThrows(BruceException.class, () -> Keystores.privateKeyFromPem(pem, "RSA", "NO-SUCH-PROVIDER"));
+        assertThrows(BruceException.class, () -> Keystores.publicKeyFromDer(der, "RSA", "NO-SUCH-PROVIDER"));
+        assertThrows(BruceException.class, () -> Keystores.privateKeyFromPem(pem, "ML-DSA", "SunRsaSign"));
+        assertThrows(BruceException.class, () -> Keystores.publicKeyFromDer(der, "NO-SUCH-ALG", BOUNCY_CASTLE));
+        assertThrows(BruceException.class, () -> Keystores.privateKeyFromDer(new byte[]{1, 2, 3}, "RSA", BOUNCY_CASTLE));
+        assertThrows(BruceException.class, () -> Keystores.publicKeyFromPem(pem, "RSA", BC));
+    }
+
+    private static void assertLoadedBy(String packagePrefix, KeyPair keyPair) {
+        assertTrue(keyPair.getPublic().getClass().getName().startsWith(packagePrefix), keyPair.getPublic().getClass().getName());
+        assertTrue(keyPair.getPrivate().getClass().getName().startsWith(packagePrefix), keyPair.getPrivate().getClass().getName());
+    }
+
+    @Test
     void postQuantumKeysLoadedFromPemStillSign() {
         // The PEM helpers use the default provider chain, so on JDK 24+ they
         // return JDK keys that Bouncy Castle will not sign with. Sign with the

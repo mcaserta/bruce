@@ -111,17 +111,21 @@ of the wrong length does throw a `BruceException`.
 
 Post-quantum keys use the standard `PRIVATE KEY` (PKCS#8) and `PUBLIC KEY`
 (X.509 SubjectPublicKeyInfo) encodings, so the existing helpers work. Pass the
-family name or the parameter-set name as the algorithm.
+family name or the parameter-set name as the algorithm, and the provider you
+will use the key with.
 
 ```java
 String pem = keyToPem(signing.getPrivate());
-PrivateKey reloaded = privateKeyFromPem(pem, "ML-DSA");
+PrivateKey reloaded = privateKeyFromPem(pem, "ML-DSA", BOUNCY_CASTLE);
 ```
 
-These helpers use the default provider chain, so on Java 21 Bouncy Castle must
-be registered with `Security.addProvider`. On JDK 24 and later the JDK's own
-provider wins the chain for ML-DSA and ML-KEM, so a key loaded from PEM is a JDK
-key. Bouncy Castle refuses to sign or decapsulate with it, so leave the provider
-out of the builder (or set it to the JDK) when using keys loaded this way. The
-same applies to `getAlgorithm()`: JDK keys report the family name (`ML-DSA`),
-Bouncy Castle keys the parameter set (`ML-DSA-65`).
+`privateKeyFromPem`, `publicKeyFromPem`, `privateKeyFromDer` and
+`publicKeyFromDer` all take an optional provider (a name or a `Bruce.Provider`).
+Without one they use the default provider chain, and that matters for
+post-quantum keys: on JDK 24 and later the JDK's own provider wins the chain for
+ML-DSA and ML-KEM, so the key you get back is a JDK key, and Bouncy Castle
+refuses to sign or decapsulate with it. Load the key with the same provider you
+pass to the builder, or leave the provider out of both.
+
+The provider also decides what `getAlgorithm()` returns: JDK keys report the
+family name (`ML-DSA`), Bouncy Castle keys the parameter set (`ML-DSA-65`).

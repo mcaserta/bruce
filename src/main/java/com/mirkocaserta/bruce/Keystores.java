@@ -5,6 +5,7 @@ import com.mirkocaserta.bruce.impl.keystore.KeyStoreOperations;
 import com.mirkocaserta.bruce.impl.util.EncodingUtils;
 import com.mirkocaserta.bruce.impl.util.PemUtils;
 import com.mirkocaserta.bruce.impl.util.Preconditions;
+import com.mirkocaserta.bruce.impl.util.Providers;
 import com.mirkocaserta.bruce.impl.util.Pkcs1Utils;
 
 import java.io.ByteArrayInputStream;
@@ -771,12 +772,41 @@ public final class Keystores {
      * @throws BruceException if the PEM is invalid or the algorithm is unknown
      */
     public static PrivateKey privateKeyFromPem(String pem, String algorithm) {
-        try {
-            var spec = new PKCS8EncodedKeySpec(PemUtils.decode(pem));
-            return KeyFactory.getInstance(algorithm).generatePrivate(spec);
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            throw new BruceException("error loading private key from PEM: algorithm=" + algorithm, e);
-        }
+        return privateKeyFromPem(pem, algorithm, (String) null);
+    }
+
+    /**
+     * Loads a {@link PrivateKey} from a PEM-encoded string (PKCS#8 format)
+     * using a specific provider's key factory.
+     *
+     * <p>The provider decides which implementation the key belongs to, and
+     * some providers only accept their own keys: on JDK 24+ a post-quantum key
+     * loaded through the default chain is a JDK key that Bouncy Castle will
+     * not sign with. Pin the provider here to match the one you sign with.
+     *
+     * @param pem       PEM string with {@code -----BEGIN PRIVATE KEY-----} header
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider name, or {@code null} / empty for the default chain
+     * @return the private key
+     * @throws BruceException if the PEM is invalid, or the algorithm or provider is unknown
+     */
+    public static PrivateKey privateKeyFromPem(String pem, String algorithm, String provider) {
+        return loadPrivateKey(PemUtils.decode(pem), algorithm, provider, "PEM");
+    }
+
+    /**
+     * Loads a {@link PrivateKey} from a PEM-encoded string (PKCS#8 format)
+     * using a specific provider's key factory.
+     *
+     * @param pem       PEM string with {@code -----BEGIN PRIVATE KEY-----} header
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider selection, or {@code null} for the default chain
+     * @return the private key
+     * @throws BruceException if the PEM is invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PrivateKey privateKeyFromPem(String pem, String algorithm, Bruce.Provider provider) {
+        return privateKeyFromPem(pem, algorithm, providerName(provider));
     }
 
     /**
@@ -788,12 +818,37 @@ public final class Keystores {
      * @throws BruceException if the PEM is invalid or the algorithm is unknown
      */
     public static PublicKey publicKeyFromPem(String pem, String algorithm) {
-        try {
-            var spec = new X509EncodedKeySpec(PemUtils.decode(pem));
-            return KeyFactory.getInstance(algorithm).generatePublic(spec);
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            throw new BruceException("error loading public key from PEM: algorithm=" + algorithm, e);
-        }
+        return publicKeyFromPem(pem, algorithm, (String) null);
+    }
+
+    /**
+     * Loads a {@link PublicKey} from a PEM-encoded string (X.509/SubjectPublicKeyInfo
+     * format) using a specific provider's key factory.
+     *
+     * @param pem       PEM string with {@code -----BEGIN PUBLIC KEY-----} header
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider name, or {@code null} / empty for the default chain
+     * @return the public key
+     * @throws BruceException if the PEM is invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PublicKey publicKeyFromPem(String pem, String algorithm, String provider) {
+        return loadPublicKey(PemUtils.decode(pem), algorithm, provider, "PEM");
+    }
+
+    /**
+     * Loads a {@link PublicKey} from a PEM-encoded string (X.509/SubjectPublicKeyInfo
+     * format) using a specific provider's key factory.
+     *
+     * @param pem       PEM string with {@code -----BEGIN PUBLIC KEY-----} header
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider selection, or {@code null} for the default chain
+     * @return the public key
+     * @throws BruceException if the PEM is invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PublicKey publicKeyFromPem(String pem, String algorithm, Bruce.Provider provider) {
+        return publicKeyFromPem(pem, algorithm, providerName(provider));
     }
 
     /**
@@ -863,11 +918,37 @@ public final class Keystores {
      * @throws BruceException if the bytes are invalid or the algorithm is unknown
      */
     public static PrivateKey privateKeyFromDer(byte[] der, String algorithm) {
-        try {
-            return KeyFactory.getInstance(algorithm).generatePrivate(new PKCS8EncodedKeySpec(der));
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            throw new BruceException("error loading private key from DER: algorithm=" + algorithm, e);
-        }
+        return privateKeyFromDer(der, algorithm, (String) null);
+    }
+
+    /**
+     * Loads a {@link PrivateKey} from raw DER bytes (PKCS#8 format) using a
+     * specific provider's key factory.
+     *
+     * @param der       DER-encoded PKCS#8 private key bytes
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider name, or {@code null} / empty for the default chain
+     * @return the private key
+     * @throws BruceException if the bytes are invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PrivateKey privateKeyFromDer(byte[] der, String algorithm, String provider) {
+        return loadPrivateKey(der, algorithm, provider, "DER");
+    }
+
+    /**
+     * Loads a {@link PrivateKey} from raw DER bytes (PKCS#8 format) using a
+     * specific provider's key factory.
+     *
+     * @param der       DER-encoded PKCS#8 private key bytes
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider selection, or {@code null} for the default chain
+     * @return the private key
+     * @throws BruceException if the bytes are invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PrivateKey privateKeyFromDer(byte[] der, String algorithm, Bruce.Provider provider) {
+        return privateKeyFromDer(der, algorithm, providerName(provider));
     }
 
     /**
@@ -879,11 +960,60 @@ public final class Keystores {
      * @throws BruceException if the bytes are invalid or the algorithm is unknown
      */
     public static PublicKey publicKeyFromDer(byte[] der, String algorithm) {
+        return publicKeyFromDer(der, algorithm, (String) null);
+    }
+
+    /**
+     * Loads a {@link PublicKey} from raw DER bytes (X.509 SubjectPublicKeyInfo
+     * format) using a specific provider's key factory.
+     *
+     * @param der       DER-encoded SubjectPublicKeyInfo public key bytes
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider name, or {@code null} / empty for the default chain
+     * @return the public key
+     * @throws BruceException if the bytes are invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PublicKey publicKeyFromDer(byte[] der, String algorithm, String provider) {
+        return loadPublicKey(der, algorithm, provider, "DER");
+    }
+
+    /**
+     * Loads a {@link PublicKey} from raw DER bytes (X.509 SubjectPublicKeyInfo
+     * format) using a specific provider's key factory.
+     *
+     * @param der       DER-encoded SubjectPublicKeyInfo public key bytes
+     * @param algorithm key algorithm (e.g., {@code "RSA"}, {@code "ML-DSA"})
+     * @param provider  provider selection, or {@code null} for the default chain
+     * @return the public key
+     * @throws BruceException if the bytes are invalid, or the algorithm or provider is unknown
+     * @see #privateKeyFromPem(String, String, String)
+     */
+    public static PublicKey publicKeyFromDer(byte[] der, String algorithm, Bruce.Provider provider) {
+        return publicKeyFromDer(der, algorithm, providerName(provider));
+    }
+
+    private static PrivateKey loadPrivateKey(byte[] der, String algorithm, String provider, String format) {
         try {
-            return KeyFactory.getInstance(algorithm).generatePublic(new X509EncodedKeySpec(der));
+            return keyFactory(algorithm, provider).generatePrivate(new PKCS8EncodedKeySpec(der));
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            throw new BruceException("error loading public key from DER: algorithm=" + algorithm, e);
+            throw new BruceException(String.format("error loading private key from %s: algorithm=%s, provider=%s",
+                    format, algorithm, provider == null ? "" : provider), e);
         }
+    }
+
+    private static PublicKey loadPublicKey(byte[] der, String algorithm, String provider, String format) {
+        try {
+            return keyFactory(algorithm, provider).generatePublic(new X509EncodedKeySpec(der));
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            throw new BruceException(String.format("error loading public key from %s: algorithm=%s, provider=%s",
+                    format, algorithm, provider == null ? "" : provider), e);
+        }
+    }
+
+    private static KeyFactory keyFactory(String algorithm, String provider) throws NoSuchAlgorithmException {
+        var resolved = Providers.resolve(provider);
+        return resolved == null ? KeyFactory.getInstance(algorithm) : KeyFactory.getInstance(algorithm, resolved);
     }
 
     /**

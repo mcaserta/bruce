@@ -249,6 +249,10 @@ PublicKey pubKey = publicKeyFromPem("""
     -----END PUBLIC KEY-----
     """, "RSA");
 
+// Pin the key factory provider when the key must match a provider-specific
+// signer or cipher (privateKeyFromDer/publicKeyFromDer take one too)
+PrivateKey bcKey = privateKeyFromPem(pem, "ML-DSA", BOUNCY_CASTLE);
+
 // Convert keys back to PEM
 String privatePem = keyToPem(privKey);
 String publicPem  = keyToPem(pubKey);
