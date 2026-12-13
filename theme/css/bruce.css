@@ -1,0 +1,514 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (deal 1/3, seed documentation-java-cryptography-library-642e·c116787a·2026-12-13·r0) with the brand's amber and charcoal from logo.png · redesign: full
+ * nav: kept, the mdBook shell (sidebar, menu bar, search, theme picker, prev and next) · signature: the hex-dump wordmark from the logo, bruce in bytes atop the sidebar · states: default, hover, focus, active, current page, search open, disabled
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, a docs shell is a docs shell; the logo's own hex dump and graphite code carry the difference instead of new chrome */
+/* Hallmark · dismissed 40 · chrome.css pairs --sidebar-active with the sidebar ground, but bruce.css paints the active chapter ink on amber, measured 9:1 */
+
+/* ---------- Page ---------- */
+
+html {
+  font-family: var(--font-body);
+  background-color: var(--color-paper);
+}
+body {
+  font-size: var(--text-md);
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+.content main {
+  max-width: var(--content-max-width);
+  padding-block: var(--space-xl) var(--space-3xl);
+}
+.content p,
+.content li {
+  line-height: 1.65;
+}
+.content p:not([class]),
+.content li {
+  max-width: var(--measure);
+}
+.content p:has(> a > img) {
+  margin-block-end: var(--space-md);
+}
+.content li + li {
+  margin-block-start: var(--space-2xs);
+}
+.content strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* ---------- Heads ---------- */
+
+.content h1,
+.content h2,
+.content h3,
+.content h4 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: none;
+}
+.content h1 {
+  font-size: var(--text-display);
+  line-height: 1.04;
+  margin-block: 0 var(--space-lg);
+}
+.content h2 {
+  font-size: var(--text-section);
+  line-height: 1.1;
+  margin-block: var(--space-2xl) var(--space-md);
+  padding-block-start: var(--space-lg);
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+}
+.content h3 {
+  font-size: var(--text-title);
+  line-height: 1.2;
+  margin-block: var(--space-xl) var(--space-sm);
+}
+.content h4 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-block: var(--space-lg) var(--space-xs);
+}
+.content h1 + h2 {
+  margin-block-start: var(--space-xl);
+}
+.content .header:link,
+.content .header:visited {
+  color: inherit;
+  text-decoration: none;
+}
+.content .header:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+/* ---------- Links ---------- */
+
+.content a:link,
+.content a:visited {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-accent-text) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.content a:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+.content a:active {
+  color: var(--color-ink-2);
+}
+
+/* ---------- Code ---------- */
+
+code {
+  font-family: var(--font-outlier) !important;
+  font-variant-ligatures: none;
+}
+:not(pre) > code,
+:not(pre):not(a) > .hljs {
+  font-size: 0.86em;
+  padding: var(--space-3xs) var(--space-2xs);
+  border-radius: 4px;
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.content a > code,
+.content a > .hljs {
+  color: inherit;
+}
+.content h1 code,
+.content h2 code,
+.content h3 code {
+  font-size: 0.86em;
+  background: none;
+  padding: 0;
+}
+
+pre {
+  position: relative;
+  margin-block: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--color-graphite);
+  box-shadow: var(--shadow-card);
+}
+@supports (corner-shape: bevel) {
+  pre {
+    border-radius: var(--cut-l) 4px var(--cut-l) 4px;
+    corner-shape: bevel round bevel round;
+  }
+}
+pre > code,
+pre > code.hljs {
+  padding: var(--space-lg) var(--space-lg) !important;
+  font-size: var(--text-code);
+  line-height: 1.6;
+  border-radius: inherit;
+  scrollbar-color: var(--color-graphite-rule) transparent;
+}
+
+/* the copy key: a real word on a key, visible without hovering */
+pre > .buttons {
+  top: var(--space-xs);
+  right: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  visibility: visible;
+  opacity: 1;
+}
+pre > .buttons button,
+pre > .buttons button.clip-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-graphite-rule);
+  border-radius: var(--radius-input);
+  background: var(--color-graphite-2);
+  color: var(--color-graphite-ink);
+  font: 500 var(--text-xs)/1 var(--font-body);
+  box-shadow: 0 2px 0 0 var(--color-graphite-rule);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+pre > .buttons button.clip-button::before {
+  content: "Copy";
+  filter: none;
+}
+pre > .buttons button:hover,
+pre > .buttons :hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent-edge);
+}
+pre > .buttons button.clip-button:hover::before {
+  filter: none;
+}
+pre > .buttons button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+pre > .buttons button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+pre > .buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tooltiptext {
+  font: 500 var(--text-xs)/1.2 var(--font-body);
+  border-radius: var(--radius-input);
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* phones: the copy key gets its own row above the code */
+@media (max-width: 60rem) {
+  pre > code,
+  pre > code.hljs {
+    padding-block-start: calc(var(--space-xl) + var(--space-sm)) !important;
+  }
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrapper {
+  margin-block: var(--space-md) var(--space-lg);
+}
+.content table {
+  border-collapse: collapse;
+  margin: 0;
+  width: 100%;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  border-block-start: var(--rule-hair) solid var(--color-ink);
+}
+.content table thead {
+  background: none;
+}
+.content table thead th,
+.content table thead td {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: start;
+}
+.content table td,
+.content table th {
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+  border: 0;
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+  vertical-align: top;
+}
+.content table thead tr {
+  border: 0;
+}
+.content table code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.content table tbody tr:nth-child(2n) {
+  background: none;
+}
+.content table tbody tr:hover {
+  background: var(--color-paper-2);
+}
+
+/* ---------- Asides ---------- */
+
+.content blockquote {
+  margin: var(--space-lg) 0;
+  padding: var(--space-md) var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+}
+.content blockquote > :first-child {
+  margin-block-start: 0;
+}
+.content blockquote > :last-child {
+  margin-block-end: 0;
+}
+.content hr {
+  border: 0;
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  margin-block: var(--space-xl);
+}
+
+/* ---------- Menu bar ---------- */
+
+#mdbook-menu-bar {
+  min-height: var(--menu-bar-height);
+  align-items: center;
+  background-color: color-mix(in oklab, var(--color-paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-block-end-color: var(--color-rule);
+}
+#mdbook-menu-bar .menu-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  max-width: none;
+  line-height: var(--menu-bar-height);
+}
+#mdbook-menu-bar .icon-button {
+  color: var(--color-muted);
+  border-radius: var(--radius-input);
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+#mdbook-menu-bar .icon-button:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+}
+#mdbook-menu-bar .icon-button:active {
+  transform: translateY(1px);
+}
+#mdbook-menu-bar .icon-button[aria-expanded="true"] {
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+}
+#mdbook-menu-bar .icon-button:focus-visible,
+#mdbook-menu-bar a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+#mdbook-menu-bar svg {
+  display: inline-block;
+}
+.theme-popup {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm);
+  overflow: hidden;
+}
+.theme-popup .theme {
+  font-family: var(--font-body);
+  padding: var(--space-xs) var(--space-md);
+}
+.theme-popup .theme:hover,
+.theme-popup .theme:focus-visible {
+  background: var(--color-paper-3);
+}
+.theme-popup .theme:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.theme-popup .theme-selected::before {
+  color: var(--color-accent-text);
+}
+
+/* ---------- Search ---------- */
+
+#mdbook-searchbar {
+  border-radius: var(--radius-input);
+  font: 400 var(--text-md)/1.4 var(--font-body);
+  padding: var(--space-sm) var(--space-md);
+  box-shadow: none;
+}
+#mdbook-searchbar:focus,
+#mdbook-searchbar.active {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+  box-shadow: none;
+}
+.searchresults-header {
+  font-weight: 500;
+}
+#mdbook-searchresults mark {
+  background: var(--color-accent-wash);
+  color: var(--color-ink);
+  border-block-end: 2px solid var(--color-accent);
+}
+#mdbook-searchresults li.focus {
+  background: var(--color-paper-3);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  background-color: var(--color-paper-2);
+  border-inline-end: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+.sidebar .sidebar-scrollbox {
+  padding: var(--space-lg) var(--space-md) var(--space-2xl);
+}
+
+/* the signature: the logo's hex dump, the five bytes that spell bruce */
+.sidebar .sidebar-scrollbox::before {
+  content: "62 72 75 63 65  .bruce." / "";
+  display: block;
+  white-space: pre;
+  margin-block-end: var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-graphite);
+  color: var(--color-accent);
+  font: 500 var(--text-xs)/1.5 var(--font-outlier);
+  letter-spacing: 0;
+  overflow: hidden;
+}
+@supports (corner-shape: bevel) {
+  .sidebar .sidebar-scrollbox::before {
+    border-radius: var(--cut-l) 4px var(--cut-l) 4px;
+    corner-shape: bevel round bevel round;
+  }
+}
+
+.chapter {
+  line-height: 1.4;
+}
+.chapter li.chapter-item {
+  margin-block-start: var(--space-3xs);
+  line-height: 1.4;
+}
+.chapter li a {
+  display: block;
+  flex: 1;
+  padding: var(--space-2xs) var(--space-xs);
+  line-height: 1.5;
+  border-radius: var(--radius-input);
+  color: var(--color-ink-2);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.chapter li a strong {
+  font-weight: 400;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: var(--space-2xs);
+}
+.chapter li a:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+}
+.chapter li a:active {
+  background: var(--color-rule);
+}
+.chapter li a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.chapter li a.active {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  font-weight: 500;
+}
+.chapter li a.active strong {
+  color: var(--color-accent-ink);
+}
+.chapter li.header-item {
+  margin-block-end: 0;
+  line-height: 1.4;
+}
+.chapter .section {
+  padding-inline-start: var(--space-md);
+  line-height: 1.4;
+}
+.on-this-page {
+  margin: var(--space-2xs) 0 var(--space-xs) var(--space-md);
+  padding-inline-start: var(--space-xs);
+  border-inline-start: var(--rule-hair) solid var(--color-rule-2);
+}
+.chapter a.current-header {
+  color: var(--color-ink);
+  background: var(--color-accent-wash);
+}
+.chapter .spacer {
+  height: 1px;
+  margin-block: var(--space-sm);
+  background-color: var(--color-rule);
+}
+.sidebar-resize-handle .sidebar-resize-indicator {
+  color: var(--color-rule-2);
+}
+
+/* ---------- Prev and next ---------- */
+
+.nav-chapters {
+  color: var(--color-muted);
+  font-size: var(--text-2xl);
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.nav-chapters:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+.nav-chapters:focus-visible,
+.mobile-nav-chapters:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.mobile-nav-chapters {
+  border-radius: var(--radius-input);
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Leftover controls ---------- */
+
+button:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  color: var(--color-ink);
+}
