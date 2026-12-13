@@ -22,3 +22,4 @@
 - [Symmetric Ciphers](api/symmetric-ciphers.md)
 - [Asymmetric Ciphers](api/asymmetric-ciphers.md)
 - [Message Authentication Codes](api/message-authentication-codes.md)
+- [Post-Quantum Cryptography](api/post-quantum.md)

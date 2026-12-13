@@ -47,6 +47,15 @@ public final class Bruce {
     }
 
     /**
+     * Creates a builder for key encapsulation (KEM) operations such as ML-KEM.
+     *
+     * @return a new {@link KemBuilder}
+     */
+    public static KemBuilder kemBuilder() {
+        return new KemBuilder();
+    }
+
+    /**
      * Creates a builder for digest operations.
      *
      * @return a new {@link DigestBuilder}

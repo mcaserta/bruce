@@ -4,6 +4,7 @@ import com.mirkocaserta.bruce.impl.keystore.KeyGenerators;
 import com.mirkocaserta.bruce.impl.keystore.KeyStoreOperations;
 import com.mirkocaserta.bruce.impl.util.EncodingUtils;
 import com.mirkocaserta.bruce.impl.util.PemUtils;
+import com.mirkocaserta.bruce.impl.util.Preconditions;
 import com.mirkocaserta.bruce.impl.util.Pkcs1Utils;
 
 import java.io.ByteArrayInputStream;
@@ -21,6 +22,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
+import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
@@ -477,6 +479,137 @@ public final class Keystores {
         return KeyGenerators.generateKeyPair(algorithmName(algorithm), providerName(provider), keySize, random);
     }
 
+    // ── key pairs without a key size (post-quantum and parameter specs) ─────
+
+    /**
+     * Generates a key pair for an algorithm whose name fixes its parameters,
+     * such as a post-quantum parameter set ({@code "ML-DSA-65"},
+     * {@code "ML-KEM-768"}, {@code "SLH-DSA-SHA2-128F"}).
+     *
+     * @param algorithm key pair algorithm or parameter-set name
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm) {
+        return KeyGenerators.generateKeyPair(algorithm, null, null, null);
+    }
+
+    /**
+     * Generates a key pair for an algorithm whose name fixes its parameters,
+     * with an explicit provider.
+     *
+     * @param algorithm key pair algorithm or parameter-set name
+     * @param provider provider name
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, String provider) {
+        return KeyGenerators.generateKeyPair(algorithm, provider, null, null);
+    }
+
+    /**
+     * Generates a key pair for an algorithm whose name fixes its parameters,
+     * with an explicit provider.
+     *
+     * @param algorithm key pair algorithm or parameter-set name
+     * @param provider provider selection
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, Bruce.Provider provider) {
+        return KeyGenerators.generateKeyPair(algorithm, providerName(provider), null, null);
+    }
+
+    /**
+     * Generates a post-quantum key pair.
+     *
+     * <pre>{@code
+     * KeyPair keyPair = Keystores.keyPair(PostQuantumKeyAlgorithm.ML_DSA_65);
+     * }</pre>
+     *
+     * @param algorithm post-quantum parameter set
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(PostQuantumKeyAlgorithm algorithm) {
+        return KeyGenerators.generateKeyPair(algorithmName(algorithm), null, null, null);
+    }
+
+    /**
+     * Generates a post-quantum key pair with an explicit provider.
+     *
+     * @param algorithm post-quantum parameter set
+     * @param provider provider name
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(PostQuantumKeyAlgorithm algorithm, String provider) {
+        return KeyGenerators.generateKeyPair(algorithmName(algorithm), provider, null, null);
+    }
+
+    /**
+     * Generates a post-quantum key pair with an explicit provider.
+     *
+     * <pre>{@code
+     * KeyPair keyPair = Keystores.keyPair(PostQuantumKeyAlgorithm.ML_KEM_768, Bruce.Provider.BOUNCY_CASTLE);
+     * }</pre>
+     *
+     * @param algorithm post-quantum parameter set
+     * @param provider provider selection
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(PostQuantumKeyAlgorithm algorithm, Bruce.Provider provider) {
+        return KeyGenerators.generateKeyPair(algorithmName(algorithm), providerName(provider), null, null);
+    }
+
+    /**
+     * Generates a key pair configured by an {@link AlgorithmParameterSpec},
+     * for example {@code keyPair("ML-DSA", new NamedParameterSpec("ML-DSA-87"))}.
+     *
+     * @param algorithm key pair algorithm
+     * @param spec generator parameters
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, AlgorithmParameterSpec spec) {
+        return keyPair(algorithm, spec, (String) null, null);
+    }
+
+    /**
+     * Generates a key pair configured by an {@link AlgorithmParameterSpec},
+     * with an explicit provider.
+     *
+     * @param algorithm key pair algorithm
+     * @param spec generator parameters
+     * @param provider provider name
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, AlgorithmParameterSpec spec, String provider) {
+        return keyPair(algorithm, spec, provider, null);
+    }
+
+    /**
+     * Generates a key pair configured by an {@link AlgorithmParameterSpec},
+     * with an explicit provider.
+     *
+     * @param algorithm key pair algorithm
+     * @param spec generator parameters
+     * @param provider provider selection
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, AlgorithmParameterSpec spec, Bruce.Provider provider) {
+        return keyPair(algorithm, spec, providerName(provider), null);
+    }
+
+    /**
+     * Generates a key pair configured by an {@link AlgorithmParameterSpec},
+     * with an explicit provider and secure random source.
+     *
+     * @param algorithm key pair algorithm
+     * @param spec generator parameters
+     * @param provider provider name, or {@code null} for the default chain
+     * @param random secure random source, or {@code null} for the provider default
+     * @return generated key pair
+     */
+    public static KeyPair keyPair(String algorithm, AlgorithmParameterSpec spec, String provider, SecureRandom random) {
+        Preconditions.requireNonNull(spec, "spec");
+        return KeyGenerators.generateKeyPair(algorithm, provider, spec, random);
+    }
+
     /**
      * Generates a random symmetric key.
      *
@@ -616,6 +749,10 @@ public final class Keystores {
     }
 
     private static String algorithmName(Bruce.AsymmetricKeyAlgorithm algorithm) {
+        return algorithm == null ? null : algorithm.algorithmName();
+    }
+
+    private static String algorithmName(PostQuantumKeyAlgorithm algorithm) {
         return algorithm == null ? null : algorithm.algorithmName();
     }
 

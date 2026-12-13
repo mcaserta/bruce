@@ -7,6 +7,7 @@ import com.mirkocaserta.bruce.impl.util.Providers;
 
 import javax.crypto.KeyGenerator;
 import java.security.*;
+import java.security.spec.AlgorithmParameterSpec;
 
 /**
  * Implementation class for key generation operations.
@@ -80,12 +81,54 @@ public final class KeyGenerators {
         } catch (NoSuchAlgorithmException e) {
             throw new BruceException(String.format("no such algorithm: %s", algorithm), e);
         } catch (InvalidParameterException e) {
-            throw new BruceException(String.format("invalid key size: %d", keySize), e);
+            throw new BruceException(String.format(
+                    "invalid key size: algorithm=%s, keySize=%d (post-quantum algorithms take no key size: "
+                            + "use a parameter-set name or an AlgorithmParameterSpec instead)",
+                    algorithm, keySize), e);
         } catch (RuntimeException e) {
             throw new BruceException(String.format("generic error: algorithm=%s, keySize=%d", algorithm, keySize), e);
         }
     }
     
+    /**
+     * Generates a key pair without a key size, for algorithms whose name
+     * already fixes the parameters (e.g., {@code ML-DSA-65}, {@code ML-KEM-768})
+     * or that are configured by an {@link AlgorithmParameterSpec}.
+     *
+     * @param algorithm the key algorithm or parameter-set name
+     * @param provider the JCA provider name, or {@code null} / empty for the default chain
+     * @param spec the generator parameters, or {@code null} for the provider defaults
+     * @param random the secure random source, or {@code null} for the provider default;
+     *               only used together with {@code spec}
+     * @return the generated key pair
+     */
+    public static KeyPair generateKeyPair(String algorithm, String provider, AlgorithmParameterSpec spec, SecureRandom random) {
+        if (algorithm == null || algorithm.isBlank()) {
+            throw new BruceException("algorithm must not be blank");
+        }
+        Provider resolvedProvider = Providers.resolve(provider);
+        try {
+            var keyGen = resolvedProvider == null ?
+                    KeyPairGenerator.getInstance(algorithm) :
+                    KeyPairGenerator.getInstance(algorithm, resolvedProvider);
+
+            if (spec != null) {
+                if (random == null) {
+                    keyGen.initialize(spec);
+                } else {
+                    keyGen.initialize(spec, random);
+                }
+            }
+            return keyGen.generateKeyPair();
+        } catch (NoSuchAlgorithmException e) {
+            throw new BruceException(String.format("no such algorithm: %s", algorithm), e);
+        } catch (InvalidAlgorithmParameterException e) {
+            throw new BruceException(String.format("invalid parameters for algorithm %s: %s", algorithm, spec), e);
+        } catch (RuntimeException e) {
+            throw new BruceException(String.format("generic error: algorithm=%s", algorithm), e);
+        }
+    }
+
     /**
      * Generates a random symmetric key and returns the raw bytes.
      *

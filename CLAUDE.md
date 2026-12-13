@@ -50,8 +50,10 @@ When working on GitHub issues and pull requests:
 - Fetch the latest `main` and branch from there before starting issue work.
 - Before pushing, ensure tests cover no less than 80% of new code.
 - After pushing your branch, open a pull request.
-- Check the pull request for issues, including pipeline failures and merge conflicts.
-- If merge conflicts occur, resolve them so the changes remain rebase-friendly from the originating branch.
+- Check the pull request for issues, including pipeline failures and merge
+  conflicts.
+- If merge conflicts occur, resolve them so the changes remain rebase-friendly
+  from the originating branch.
 
 ## Architecture
 
@@ -72,6 +74,7 @@ class.
   - `asymmetric/` - RSA, DSA public/private key encryption
   - `symmetric/` - AES, DES secret key encryption
 - `digest/` - Message digests (SHA, MD5, etc.)
+- `kem/` - Key encapsulation (ML-KEM) via `javax.crypto.KEM`
 - `mac/` - Message Authentication Codes
 - `signature/` - Digital signing and verification
 - `util/` - Utilities like hex encoding
@@ -86,6 +89,7 @@ builder APIs to reduce parameter overload:
 
 - `Bruce.cipherBuilder()` - for cipher operations with 6+ parameters
 - `Bruce.signerBuilder()` - for signer operations with 5+ parameters
+- `Bruce.kemBuilder()` - for key encapsulation (encapsulator/decapsulator)
 
 **Algorithm Enums:** All builders accept type-safe algorithm enum constants as
 an alternative to raw strings, providing compile-time safety and IDE
@@ -97,6 +101,9 @@ auto-completion:
 - `SymmetricAlgorithm` - AES, DES, DESede, Blowfish, etc. (key algorithm)
 - `SymmetricCipherAlgorithm` - AES/CBC/PKCS5Padding, AES/GCM/NoPadding, etc.
 - `AsymmetricAlgorithm` - RSA, RSA/ECB/PKCS1Padding, RSA/ECB/OAEP*, etc.
+- `PostQuantumKeyAlgorithm` - `ML-KEM-*`, `ML-DSA-*`, `SLH-DSA-*` key-pair
+  parameter sets (key-size-free `Keystores.keyPair` overloads)
+- `KemAlgorithm` - ML-KEM, for `Bruce.kemBuilder()`
 
 All enum types implement the `AlgorithmId` interface (`algorithmName()` method).
 

@@ -18,6 +18,9 @@ runtime dependencies beyond the JDK.
 - **Asymmetric encryption** — RSA public/private-key encryption and decryption
 - **Message digests** — SHA-256, SHA-512, MD5, and any JCA-supported algorithm
 - **Message Authentication Codes (MAC)** — HmacSHA256, HmacSHA512, and more
+- **Post-quantum cryptography**: ML-KEM key encapsulation, ML-DSA and SLH-DSA
+  signatures (needs Bouncy Castle on Java 21, native on JDK 24+ for ML-KEM and
+  ML-DSA)
 - **Keystore management** — load PKCS12/JKS keystores and serialize them to
   bytes, text, or files
 - **Key generation** — generate RSA/DSA/EC key pairs and symmetric keys on the
@@ -263,6 +266,42 @@ KeyPair dsaKeyPair = keyPair("DSA", 2048);
 byte[] aesKey    = symmetricKey("AES");
 String b64AesKey = symmetricKey("AES", BASE64); // encoded for storage
 ```
+
+### Post-Quantum Cryptography
+
+Post-quantum key pairs take a parameter set instead of a key size. On Java 21
+register Bouncy Castle (1.79+) and pass it as the provider; JDK 24+ implements
+ML-KEM and ML-DSA natively.
+
+```java
+// ML-DSA signatures
+KeyPair signing = keyPair(PostQuantumKeyAlgorithm.ML_DSA_65, BOUNCY_CASTLE);
+Signer signer = signerBuilder()
+    .key(signing.getPrivate())
+    .algorithm(SignatureAlgorithm.ML_DSA)
+    .provider(BOUNCY_CASTLE)
+    .build();
+
+// ML-KEM key encapsulation
+KeyPair exchange = keyPair(PostQuantumKeyAlgorithm.ML_KEM_768, BOUNCY_CASTLE);
+Encapsulated sent = kemBuilder()
+    .key(exchange.getPublic())
+    .algorithm(KemAlgorithm.ML_KEM)
+    .provider(BOUNCY_CASTLE)
+    .buildEncapsulator()
+    .encapsulate();
+// send sent.encapsulation(), keep sent.secret() as an AES-256 key
+
+Bytes secret = kemBuilder()
+    .key(exchange.getPrivate())
+    .algorithm(KemAlgorithm.ML_KEM)
+    .provider(BOUNCY_CASTLE)
+    .buildDecapsulator()
+    .decapsulate(sent.encapsulation());
+```
+
+See [Post-Quantum Cryptography](api/post-quantum.md) for SLH-DSA, parameter
+specs, PEM handling and the implicit-rejection caveat.
 
 ### Multi-Key APIs
 

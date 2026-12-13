@@ -135,7 +135,23 @@ public enum SignatureAlgorithm implements AlgorithmId {
     SHA3_384_WITH_ECDSA("SHA3-384withECDSA"),
 
     /** SHA3-512 with ECDSA. */
-    SHA3_512_WITH_ECDSA("SHA3-512withECDSA");
+    SHA3_512_WITH_ECDSA("SHA3-512withECDSA"),
+
+    // ── Post-quantum signatures ─────────────────────────────────────────────
+
+    /**
+     * ML-DSA (FIPS 204), lattice-based. The parameter set (44, 65 or 87) comes
+     * from the key; see {@link PostQuantumKeyAlgorithm}. Implemented by the JDK
+     * from version 24; on Java 21 use Bouncy Castle.
+     */
+    ML_DSA("ML-DSA"),
+
+    /**
+     * SLH-DSA (FIPS 205), stateless hash-based. The parameter set comes from
+     * the key; see {@link PostQuantumKeyAlgorithm}. Requires a provider that
+     * implements it, such as Bouncy Castle.
+     */
+    SLH_DSA("SLH-DSA");
 
     private final String algorithmName;
 
