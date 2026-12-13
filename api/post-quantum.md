@@ -119,4 +119,9 @@ PrivateKey reloaded = privateKeyFromPem(pem, "ML-DSA");
 ```
 
 These helpers use the default provider chain, so on Java 21 Bouncy Castle must
-be registered with `Security.addProvider`.
+be registered with `Security.addProvider`. On JDK 24 and later the JDK's own
+provider wins the chain for ML-DSA and ML-KEM, so a key loaded from PEM is a JDK
+key. Bouncy Castle refuses to sign or decapsulate with it, so leave the provider
+out of the builder (or set it to the JDK) when using keys loaded this way. The
+same applies to `getAlgorithm()`: JDK keys report the family name (`ML-DSA`),
+Bouncy Castle keys the parameter set (`ML-DSA-65`).

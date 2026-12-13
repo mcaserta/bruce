@@ -51,8 +51,10 @@ class PostQuantumTest {
 
     @Test
     void generatesKeyPairFromDefaultProviderChain() {
-        assertEquals("ML-DSA-65", Keystores.keyPair("ML-DSA-65").getPublic().getAlgorithm());
-        assertEquals("ML-KEM-512", Keystores.keyPair(PostQuantumKeyAlgorithm.ML_KEM_512).getPublic().getAlgorithm());
+        // On JDK 24+ the JDK's own provider wins the default chain and names
+        // keys by family ("ML-DSA"), so check the parameter set by key size.
+        assertParameterSet(PostQuantumKeyAlgorithm.ML_DSA_65, Keystores.keyPair("ML-DSA-65"));
+        assertParameterSet(PostQuantumKeyAlgorithm.ML_KEM_512, Keystores.keyPair(PostQuantumKeyAlgorithm.ML_KEM_512));
     }
 
     @Test
@@ -60,9 +62,17 @@ class PostQuantumTest {
         var spec = new NamedParameterSpec("ML-DSA-87");
         assertEquals("ML-DSA-87", Keystores.keyPair("ML-DSA", spec, BOUNCY_CASTLE).getPublic().getAlgorithm());
         assertEquals("ML-DSA-87", Keystores.keyPair("ML-DSA", spec, BC).getPublic().getAlgorithm());
-        assertEquals("ML-DSA-87", Keystores.keyPair("ML-DSA", spec).getPublic().getAlgorithm());
+        assertParameterSet(PostQuantumKeyAlgorithm.ML_DSA_87, Keystores.keyPair("ML-DSA", spec));
         assertEquals("ML-KEM-1024", Keystores.keyPair("ML-KEM", new NamedParameterSpec("ML-KEM-1024"), BC, new SecureRandom())
                 .getPublic().getAlgorithm());
+    }
+
+    /** Parameter sets differ in public-key size, and SPKI encoding is the same across providers. */
+    private static void assertParameterSet(PostQuantumKeyAlgorithm expected, KeyPair actual) {
+        var reference = Keystores.keyPair(expected, BOUNCY_CASTLE);
+        assertTrue(actual.getPublic().getAlgorithm().startsWith(expected.algorithmName().substring(0, 6)),
+                actual.getPublic().getAlgorithm());
+        assertEquals(reference.getPublic().getEncoded().length, actual.getPublic().getEncoded().length);
     }
 
     @Test
@@ -107,8 +117,12 @@ class PostQuantumTest {
     }
 
     private static void assertSignatureRoundTrip(KeyPair keyPair, SignatureAlgorithm algorithm) {
-        var signer = Bruce.signerBuilder().key(keyPair.getPrivate()).algorithm(algorithm).provider(BOUNCY_CASTLE).build();
-        var verifier = Bruce.verifierBuilder().key(keyPair.getPublic()).algorithm(algorithm).provider(BOUNCY_CASTLE).build();
+        assertSignatureRoundTrip(keyPair, algorithm, BOUNCY_CASTLE);
+    }
+
+    private static void assertSignatureRoundTrip(KeyPair keyPair, SignatureAlgorithm algorithm, Bruce.Provider provider) {
+        var signer = Bruce.signerBuilder().key(keyPair.getPrivate()).algorithm(algorithm).provider(provider).build();
+        var verifier = Bruce.verifierBuilder().key(keyPair.getPublic()).algorithm(algorithm).provider(provider).build();
 
         Bytes message = Bytes.from("harvest now, decrypt later");
         Bytes signature = signer.sign(message);
@@ -246,10 +260,13 @@ class PostQuantumTest {
 
     @Test
     void postQuantumKeysLoadedFromPemStillSign() {
+        // The PEM helpers use the default provider chain, so on JDK 24+ they
+        // return JDK keys that Bouncy Castle will not sign with. Sign with the
+        // default chain too, which picks the provider that loaded the key.
         var keyPair = Keystores.keyPair(PostQuantumKeyAlgorithm.ML_DSA_44, BOUNCY_CASTLE);
         var reloaded = new KeyPair(
                 Keystores.publicKeyFromPem(Keystores.keyToPem(keyPair.getPublic()), "ML-DSA"),
                 Keystores.privateKeyFromPem(Keystores.keyToPem(keyPair.getPrivate()), "ML-DSA"));
-        assertSignatureRoundTrip(reloaded, SignatureAlgorithm.ML_DSA);
+        assertSignatureRoundTrip(reloaded, SignatureAlgorithm.ML_DSA, null);
     }
 }
