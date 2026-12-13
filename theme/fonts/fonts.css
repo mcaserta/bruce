@@ -1,0 +1,30 @@
+/* Self-hosted faces, latin subset, variable weight. All SIL Open Font License 1.1:
+   Familjen Grotesk (Familjen STHLM), IBM Plex Sans (IBM), JetBrains Mono (JetBrains). */
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('{{ resource "fonts/familjen-grotesk-latin.woff2" }}') format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('{{ resource "fonts/ibm-plex-sans-latin.woff2" }}') format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: italic;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('{{ resource "fonts/ibm-plex-sans-italic-latin.woff2" }}') format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('{{ resource "fonts/jetbrains-mono-latin.woff2" }}') format("woff2");
+}

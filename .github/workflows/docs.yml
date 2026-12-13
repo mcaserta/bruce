@@ -11,6 +11,7 @@ on:
       - essentials/**
       - api/**
       - book.toml
+      - theme/**
       - scripts/build-docs.sh
       - .github/workflows/docs.yml
   pull_request:
@@ -20,6 +21,7 @@ on:
       - essentials/**
       - api/**
       - book.toml
+      - theme/**
       - scripts/build-docs.sh
       - .github/workflows/docs.yml
   workflow_dispatch:

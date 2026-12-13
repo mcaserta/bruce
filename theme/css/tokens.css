@@ -1,0 +1,106 @@
+/* Bruce docs tokens. Cobalt's faces and surfaces, the brand's amber and
+   charcoal from .gitbook/assets/logo.png (#e1ac3e on #333333).
+   mdBook keeps :root at 62.5%, so 1rem = 10px throughout. */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 1.3rem; --text-sm: 1.5rem; --text-md: 1.7rem; --text-lg: 2rem; --text-xl: 2.4rem; --text-2xl: 2.9rem; --text-3xl: 3.5rem;
+  --text-display: 4.2rem; --text-section: 2.9rem; --text-title: 2.1rem; --text-code: 1.45rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --measure: 72ch;
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-card: 8px; --radius-input: 6px;
+  --cut: 8px; --cut-l: 16px; --rule-hair: 1px;
+  --tracking-display: -0.024em; --display-weight: 600;
+
+  /* light: warm paper, charcoal ink, amber as a fill */
+  --color-paper: oklch(98.8% 0.004 85); --color-paper-2: oklch(96.6% 0.007 85); --color-paper-3: oklch(93.4% 0.01 85);
+  --color-ink: oklch(23% 0.008 70); --color-ink-2: oklch(35% 0.01 70); --color-muted: oklch(47% 0.014 70);
+  --color-rule: oklch(90.5% 0.01 85); --color-rule-2: oklch(83% 0.014 85);
+  --color-graphite: oklch(29% 0.004 80); --color-graphite-2: oklch(34% 0.005 80); --color-graphite-rule: oklch(39% 0.006 80);
+  --color-graphite-ink: oklch(92% 0.012 85); --color-graphite-muted: oklch(72% 0.02 80);
+  --color-accent: oklch(77.5% 0.135 77); --color-accent-ink: oklch(23% 0.008 70); --color-accent-edge: oklch(62% 0.12 70);
+  --color-accent-text: oklch(47% 0.105 62); --color-accent-wash: oklch(95% 0.035 85);
+  --color-focus: oklch(56% 0.13 66);
+  --color-syntax-key: oklch(80% 0.125 78); --color-syntax-string: oklch(87% 0.07 98); --color-syntax-comment: oklch(68% 0.02 80);
+  --color-note: oklch(50% 0.07 240); --color-success: oklch(48% 0.11 150); --color-error: oklch(52% 0.17 27);
+  --color-scrim: oklch(23% 0.008 70 / 0.5);
+  --shadow-card: 0 1px 2px oklch(23% 0.008 70 / 0.06);
+  --shadow-pop: 0 1px 2px oklch(23% 0.008 70 / 0.08), 0 12px 28px -12px oklch(23% 0.008 70 / 0.3);
+}
+
+/* dark: the logo itself, amber on charcoal. The values live on :root as
+   --dark-*; the theme classes only point at them. */
+:root {
+  --dark-color-paper: oklch(25.5% 0.004 80);
+  --dark-color-paper-2: oklch(28.5% 0.005 80);
+  --dark-color-paper-3: oklch(32.5% 0.006 80);
+  --dark-color-ink: oklch(92% 0.012 85);
+  --dark-color-ink-2: oklch(84% 0.012 85);
+  --dark-color-muted: oklch(72% 0.016 80);
+  --dark-color-rule: oklch(34% 0.006 80);
+  --dark-color-rule-2: oklch(42% 0.008 80);
+  --dark-color-graphite: oklch(21% 0.004 80);
+  --dark-color-graphite-2: oklch(25% 0.005 80);
+  --dark-color-graphite-rule: oklch(33% 0.006 80);
+  --dark-color-accent-text: oklch(81% 0.12 78);
+  --dark-color-accent-wash: oklch(32% 0.04 75);
+  --dark-color-focus: oklch(81% 0.13 78);
+  --dark-color-note: oklch(76% 0.07 240);
+  --dark-color-success: oklch(76% 0.11 150);
+  --dark-color-error: oklch(72% 0.15 27);
+  --dark-color-scrim: oklch(12% 0.004 80 / 0.6);
+  --dark-shadow-card: 0 1px 2px oklch(12% 0.004 80 / 0.4);
+  --dark-shadow-pop: 0 1px 2px oklch(12% 0.004 80 / 0.5), 0 16px 32px -12px oklch(12% 0.004 80 / 0.7);
+}
+.coal, .navy, .ayu {
+  color-scheme: dark;
+  --color-paper: var(--dark-color-paper);
+  --color-paper-2: var(--dark-color-paper-2);
+  --color-paper-3: var(--dark-color-paper-3);
+  --color-ink: var(--dark-color-ink);
+  --color-ink-2: var(--dark-color-ink-2);
+  --color-muted: var(--dark-color-muted);
+  --color-rule: var(--dark-color-rule);
+  --color-rule-2: var(--dark-color-rule-2);
+  --color-graphite: var(--dark-color-graphite);
+  --color-graphite-2: var(--dark-color-graphite-2);
+  --color-graphite-rule: var(--dark-color-graphite-rule);
+  --color-accent-text: var(--dark-color-accent-text);
+  --color-accent-wash: var(--dark-color-accent-wash);
+  --color-focus: var(--dark-color-focus);
+  --color-note: var(--dark-color-note);
+  --color-success: var(--dark-color-success);
+  --color-error: var(--dark-color-error);
+  --color-scrim: var(--dark-color-scrim);
+  --shadow-card: var(--dark-shadow-card);
+  --shadow-pop: var(--dark-shadow-pop);
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.js) {
+    color-scheme: dark;
+    --color-paper: var(--dark-color-paper);
+    --color-paper-2: var(--dark-color-paper-2);
+    --color-paper-3: var(--dark-color-paper-3);
+    --color-ink: var(--dark-color-ink);
+    --color-ink-2: var(--dark-color-ink-2);
+    --color-muted: var(--dark-color-muted);
+    --color-rule: var(--dark-color-rule);
+    --color-rule-2: var(--dark-color-rule-2);
+    --color-graphite: var(--dark-color-graphite);
+    --color-graphite-2: var(--dark-color-graphite-2);
+    --color-graphite-rule: var(--dark-color-graphite-rule);
+    --color-accent-text: var(--dark-color-accent-text);
+    --color-accent-wash: var(--dark-color-accent-wash);
+    --color-focus: var(--dark-color-focus);
+    --color-note: var(--dark-color-note);
+    --color-success: var(--dark-color-success);
+    --color-error: var(--dark-color-error);
+    --color-scrim: var(--dark-color-scrim);
+    --shadow-card: var(--dark-shadow-card);
+    --shadow-pop: var(--dark-shadow-pop);
+  }
+}

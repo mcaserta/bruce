@@ -16,3 +16,6 @@ create-missing = false
 git-repository-url = "https://github.com/mcaserta/bruce"
 edit-url-template = "https://github.com/mcaserta/bruce/edit/main/{path}"
 site-url = "/"
+preferred-dark-theme = "coal"
+# Redesigned theme: tokens, fonts and overrides live in theme/.
+additional-css = ["theme/css/tokens.css", "theme/css/base.css", "theme/css/bruce.css"]

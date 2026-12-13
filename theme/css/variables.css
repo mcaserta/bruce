@@ -1,0 +1,64 @@
+/* mdBook's own variables, every one read from the tokens in tokens.css.
+   The theme classes (light, rust, coal, navy, ayu) switch the tokens, so
+   this one mapping serves all five. */
+:root {
+  --sidebar-target-width: 312px;
+  --sidebar-width: min(var(--sidebar-target-width), 80vw);
+  --sidebar-resize-indicator-width: 8px;
+  --sidebar-resize-indicator-space: 2px;
+  --page-padding: 24px;
+  --content-max-width: 760px;
+  --menu-bar-height: 56px;
+  --mono-font: var(--font-outlier);
+  --code-font-size: 0.875em;
+  --searchbar-margin-block-start: 4px;
+
+  --bg: var(--color-paper);
+  --fg: var(--color-ink-2);
+  --sidebar-bg: var(--color-paper-2);
+  --sidebar-fg: var(--color-ink-2);
+  --sidebar-non-existant: var(--color-muted);
+  --sidebar-active: var(--color-ink);
+  --sidebar-spacer: var(--color-rule);
+  --sidebar-header-border-color: var(--color-accent);
+  --scrollbar: var(--color-rule-2);
+  --icons: var(--color-muted);
+  --icons-hover: var(--color-ink);
+  --links: var(--color-accent-text);
+  --inline-code-color: var(--color-ink);
+  --theme-popup-bg: var(--color-paper);
+  --theme-popup-border: var(--color-rule-2);
+  --theme-hover: var(--color-paper-3);
+  --quote-bg: var(--color-paper-2);
+  --quote-border: var(--color-rule);
+  --warning-border: var(--color-accent);
+  --table-border-color: var(--color-rule);
+  --table-header-bg: var(--color-paper-2);
+  --table-alternate-bg: var(--color-paper);
+  --searchbar-border-color: var(--color-rule-2);
+  --searchbar-bg: var(--color-paper);
+  --searchbar-fg: var(--color-ink);
+  --searchbar-shadow-color: var(--color-rule);
+  --searchresults-header-fg: var(--color-muted);
+  --searchresults-border-color: var(--color-rule);
+  --searchresults-li-bg: var(--color-paper-2);
+  --search-mark-bg: var(--color-accent);
+  --color-scheme: light;
+  --copy-button-filter: none;
+  --copy-button-filter-hover: none;
+  --footnote-highlight: var(--color-accent);
+  --overlay-bg: var(--color-scrim);
+  --blockquote-note-color: var(--color-note);
+  --blockquote-tip-color: var(--color-success);
+  --blockquote-important-color: var(--color-accent-text);
+  --blockquote-warning-color: var(--color-accent-text);
+  --blockquote-caution-color: var(--color-error);
+}
+.coal, .navy, .ayu {
+  --color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.js) {
+    --color-scheme: dark;
+  }
+}

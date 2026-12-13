@@ -1,0 +1,59 @@
+/* Bruce: code sits on graphite in every theme. One signal for syntax,
+   the brand amber on keywords; strings in straw; nothing else is coloured. */
+pre > code.hljs,
+pre > .hljs {
+  display: block;
+  overflow-x: auto;
+  background: var(--color-graphite);
+  color: var(--color-graphite-ink);
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-syntax-comment);
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-meta,
+.hljs-number {
+  color: var(--color-syntax-key);
+}
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-regexp,
+.hljs-attr,
+.hljs-attribute {
+  color: var(--color-syntax-string);
+}
+.hljs-title,
+.hljs-section,
+.hljs-type,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-name,
+.hljs-tag,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params,
+.hljs-link,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--color-graphite-ink);
+}
+.hljs-title,
+.hljs-section {
+  font-weight: 500;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}
+.hljs-addition {
+  color: var(--color-success);
+}
+.hljs-deletion {
+  color: var(--color-error);
+}
